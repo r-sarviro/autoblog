@@ -1,26 +1,37 @@
 # AUTO-BLOG
 
-Простой автомобильный блог на чистом PHP 8.1+, MySQL и Smarty без PHP-фреймворков.
+**Language:** [EN](README.md) · [RU](README.ru.md)
 
-## Возможности
+Automotive blog on PHP 8.1+, MySQL, and Smarty (no framework): categories, SEO, RU/EN.
 
-- главная страница с категориями и 3 последними статьями;
-- страница категории с сортировкой (дата / просмотры) и пагинацией;
-- страница статьи со счётчиком просмотров и похожими материалами;
-- связь статей и категорий many-to-many;
-- локализация **ru / en** (UI + контент) с префиксом `/en`;
-- базовое SEO (title/description, canonical, hreflang, Open Graph, Twitter Cards, JSON-LD, robots, sitemap);
-- сидинг демо-данных;
-- unit-тесты на PHPUnit.
+## Features
 
-## Требования
+- Home page with categories and the 3 latest articles
+- Category page with sorting (date / views) and pagination
+- Article page with view counter and related articles
+- Many-to-many articles ↔ categories
+- Localization **RU/EN** (UI + content) with `/en` prefix
+- Basic SEO (title/description, canonical, hreflang, Open Graph, Twitter Cards, JSON-LD, robots, sitemap)
+- Demo data seeding
+- Unit tests with PHPUnit
+
+## Stack
+
+- PHP 8.1+
+- MySQL 8+
+- Smarty (no PHP framework)
+- Docker / Docker Compose (recommended)
+
+## Requirements
 
 - PHP 8.1+
 - MySQL 8+
 - Composer
-- Docker / Docker Compose (рекомендуемый способ запуска)
+- Docker / Docker Compose (recommended)
 
-## Быстрый старт через Docker
+## Quick start
+
+### Docker
 
 ```bash
 cp .env.docker.example .env
@@ -29,12 +40,12 @@ docker compose up -d --build
 docker compose exec app php database/seeders/seed.php
 ```
 
-Сайт: [http://localhost:8080](http://localhost:8080)  
-English: [http://localhost:8080/en/](http://localhost:8080/en/)
+Site: http://localhost:8080  
+English: http://localhost:8080/en/
 
-MySQL с хоста: `127.0.0.1:3307` (user/password: `auto_blog` / `secret`).
+MySQL from the host: `127.0.0.1:3307` (user/password: `auto_blog` / `secret`).
 
-Если схема БД уже была создана со старой версией, пересоздайте volume:
+If the DB schema was created with an older version, recreate the volume:
 
 ```bash
 docker compose down -v
@@ -42,118 +53,89 @@ docker compose up -d --build
 docker compose exec app php database/seeders/seed.php
 ```
 
-Остановка:
+Stop:
 
 ```bash
 docker compose down
 ```
 
-## Локальный запуск без Docker
+### Local without Docker
 
-1. Установите зависимости:
+1. Install dependencies:
 
 ```bash
 composer install
 cp .env.example .env
 ```
 
-2. Создайте БД и примените схему:
+2. Create the database and apply the schema:
 
 ```bash
 mysql -u root -p -e "CREATE DATABASE auto_blog CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 mysql -u root -p auto_blog < database/schema/schema.sql
 ```
 
-3. Заполните `.env` параметрами подключения и выполните сидинг:
+3. Fill `.env` with connection settings and seed:
 
 ```bash
 php database/seeders/seed.php
-# или
+# or
 composer seed
 ```
 
-4. Запустите встроенный сервер:
+4. Start the built-in server:
 
 ```bash
 php -S localhost:8000 -t public
 ```
 
-Откройте [http://localhost:8000](http://localhost:8000) и [http://localhost:8000/en/](http://localhost:8000/en/).
+Open http://localhost:8000 and http://localhost:8000/en/.
 
-## URL
+## Scripts
 
-| Страница  | RU                                                    | EN                                                        |
-| --------- | ----------------------------------------------------- | --------------------------------------------------------- |
-| Главная   | `/`                                                   | `/en/`                                                    |
-| Категория | `/category.php?slug=news&sort=date&page=1`            | `/en/category.php?slug=news&sort=date&page=1`             |
-| Статья    | `/article.php?slug=russian-car-market-september-2025` | `/en/article.php?slug=russian-car-market-september-2025`  |
-| robots    | `/robots.php` (в Docker также `/robots.txt`)          | `/en/robots.php`                                          |
-| sitemap   | `/sitemap.php`                                        | `/en/sitemap.php` (тот же набор URL)                      |
+| Command           | Purpose        |
+| ----------------- | -------------- |
+| `composer install`| Install deps   |
+| `composer seed`   | Seed demo data |
+| `composer test`   | PHPUnit        |
 
-Допустимые значения `sort`: `date` (по умолчанию), `views`.
+## Environment
 
-Slug статей и категорий **общие** для обеих локалей; меняется префикс и текстовый контент.
+Use `.env.example` or `.env.docker.example`. Set `APP_URL` for correct canonical/OG/sitemap URLs. Do not commit real `.env`.
 
-## Локализация
+## Routes
 
-- UI-строки: `lang/ru.php`, `lang/en.php` + `App\I18n\Translator`
-- Контент: таблицы `category_translations`, `article_translations` (`locale` = `ru` | `en`)
-- Если EN-перевод отсутствует — fallback на RU (`COALESCE`)
-- Переключатель языка в шапке ведёт на ту же страницу в другой локали
+| Page     | RU                                                    | EN                                                       |
+| -------- | ----------------------------------------------------- | -------------------------------------------------------- |
+| Home     | `/`                                                   | `/en/`                                                   |
+| Category | `/category.php?slug=news&sort=date&page=1`            | `/en/category.php?slug=news&sort=date&page=1`            |
+| Article  | `/article.php?slug=russian-car-market-september-2025` | `/en/article.php?slug=russian-car-market-september-2025` |
+| robots   | `/robots.php` (in Docker also `/robots.txt`)          | `/en/robots.php`                                         |
+| sitemap  | `/sitemap.php`                                        | `/en/sitemap.php` (same URL set)                         |
 
-## SEO
+Allowed `sort` values: `date` (default), `views`.
 
-Базовые мета-теги собираются в `App\Support\SeoMeta` из локализованных полей (`title`, `description`, `image`):
+Article and category slugs are **shared** across locales; only the prefix and text content change.
 
-- `<title>`, `<meta name="description">`, `canonical` с учётом локали;
-- `hreflang` (`ru`, `en`, `x-default` → RU);
-- Open Graph (`og:locale`, `og:locale:alternate`) и Twitter Cards;
-- JSON-LD: `WebSite` / `CollectionPage` / `Article` + `BreadcrumbList`;
-- 404/500 отдаются с `noindex,nofollow`;
-- `sitemap.php` включает URL обеих локалей с xhtml alternates.
+## Localization
 
-Для корректных canonical/OG/sitemap задайте в `.env` публичный адрес сайта (`APP_URL`).
+- UI strings: `lang/ru.php`, `lang/en.php` + `App\I18n\Translator`
+- Content: `category_translations`, `article_translations` (`locale` = `ru` | `en`)
+- Missing EN falls back to RU (`COALESCE`)
+- Header language switch keeps the same page in the other locale
 
-## Тесты
-
-```bash
-composer test
-# или
-./vendor/bin/phpunit
-```
-
-## Структура проекта
+## Project structure
 
 ```text
-public/          HTTP entrypoints (в т.ч. public/en/) и assets
-lang/            UI-переводы ru/en
+public/          HTTP entrypoints (incl. public/en/) and assets
+lang/            UI translations RU/EN
 src/             Config, Database, I18n, Repository, Service, Support, View
-templates/       Smarty layouts и partials
-database/        schema.sql и seeders
+templates/       Smarty layouts and partials
+database/        schema.sql and seeders
 tests/Unit/      PHPUnit
-docker/          PHP и Nginx конфиги
+docker/          PHP and Nginx configs
 ```
 
-## Контент и безопасность
+## License
 
-- текст статей хранится как plain text в таблицах переводов;
-- в шаблонах вывод идёт через escape Smarty;
-- SQL только через PDO prepared statements;
-- сортировка только через whitelist колонок;
-- `.env` не коммитится (есть `.env.example` и `.env.docker.example`).
-
-## Чеклист проверки
-
-- [ ] Главная показывает только категории со статьями
-- [ ] У каждой категории до 3 последних статей и кнопка «Все статьи»
-- [ ] Сортировка по дате и просмотрам работает
-- [ ] Пагинация работает (в «Новости» 12 статей → 2 страницы)
-- [ ] Открытие статьи увеличивает `views`
-- [ ] Блок похожих статей не содержит текущую
-- [ ] Несуществующие slug возвращают 404
-- [ ] Некорректные `page` / `sort` не ломают страницу
-- [ ] В `<head>` есть description, canonical, hreflang, Open Graph и JSON-LD
-- [ ] `/en/` отдаёт английский UI и контент
-- [ ] Переключатель RU/EN сохраняет текущую страницу
-- [ ] `/robots.php` и `/sitemap.php` отдают корректные ответы
-- [ ] `composer test` проходит успешно
+MIT
